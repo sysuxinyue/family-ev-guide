@@ -77,10 +77,45 @@ function calcLoan(){
  out.textContent='月供约 '+yuan(+p.value/+m.value)+'，还本合计 '+yuan(+p.value)+'。'+(+f.value===0?'按此假设与全款同价。':'比全款多支出 '+yuan(+f.value)+'。');
 }
 $$('.loanform input').forEach(x=>x.oninput=calcLoan);prefill(true);
-const checks=$$('.todo input');
-function progress(){$('#progress').textContent=checks.filter(x=>x.checked).length+' / '+checks.length;try{localStorage.setItem('szCarFamily202612',JSON.stringify(checks.map(x=>x.checked)))}catch{}}
-try{let stored=JSON.parse(localStorage.getItem('szCarFamily202612')||'[]');if(Array.isArray(stored))checks.forEach((x,i)=>x.checked=stored[i]===true)}catch{}
-checks.forEach(x=>x.onchange=progress);$('#reset').onclick=()=>{checks.forEach(x=>x.checked=false);progress()};progress();
+const checks=$$('.todo input[type="checkbox"]'),trial=$('#trial-model'),saveNote=$('#trial-save');
+const baseKey='szCarFamily202612', sessionCopies=new Map();
+const activeKey=()=>baseKey+(trial.value?'/'+trial.value:'');
+let works=true;
+function readItem(key){
+ if(sessionCopies.has(key)) return sessionCopies.get(key);
+ try{return localStorage.getItem(key)}catch{works=false;return null}
+}
+function saveItem(key,data){
+ sessionCopies.set(key,data);
+ try{localStorage.setItem(key,data)}catch{works=false}
+}
+function progress(){
+ $('#progress').textContent=checks.filter(x=>x.checked).length+' / '+checks.length;
+ $('#reset').textContent=trial.value?'清空本车勾选':'清空通用勾选';
+ $('#reset').disabled=!checks.some(x=>x.checked);
+ saveNote.textContent=works?'选择车型后可分别勾选。记录只保存在当前浏览器里。':'浏览器已关闭本地存储，勾选记录仅在此页面打开期间有效。';
+}
+function readChecks(){
+ let stored=[];
+ try{const data=JSON.parse(readItem(activeKey())||'[]');if(Array.isArray(data))stored=data}catch{}
+ checks.forEach(x=>x.checked=stored[Number(x.value)]===true);
+ progress();
+}
+function writeChecks(){
+ const flags=[]; checks.forEach(x=>flags[Number(x.value)]=x.checked);
+ saveItem(activeKey(),JSON.stringify(flags));progress();
+}
+const lastCar=readItem(baseKey+'/active');
+if(lastCar&&[...trial.options].some(o=>o.value===lastCar))trial.value=lastCar;
+checks.forEach(x=>x.onchange=writeChecks);
+trial.onchange=()=>{saveItem(baseKey+'/active',trial.value);readChecks()};
+$('#reset').onclick=()=>{checks.forEach(x=>x.checked=false);writeChecks()};
+readChecks();
+$$('.fullshot').forEach(btn=>btn.onclick=()=>{
+ const image=btn.querySelector('img'), large=dlg.querySelector('img');
+ large.src=image.src;large.alt=image.alt;$('#caption').textContent=image.alt;
+ if(!dlg.open)dlg.showModal();
+});
 $('#copy').onclick=async()=>{
  const src=$('#message'),b=$('#copy');let success=false;
  try{await navigator.clipboard.writeText(src.textContent);success=true}catch{
