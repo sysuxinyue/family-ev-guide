@@ -307,6 +307,49 @@ $('#print').onclick=()=>window.print();
  })
  all('[data-quote]').forEach(b=>b.onclick=()=>{el('model').value=b.dataset.quote;el('model').dispatchEvent(new Event('change'))})
  let active='front', cmp='seats'
+// Chapter links retain the published fragments. The full report uses the very same elements.
+ const chapters=all('.mainbook > section'), brief=el('brief'), page=document.body
+ const costRows=all('#five details.bdisclose')
+ one('.bbutton',brief).addEventListener('click',ev=>{
+  if(!ev.metaKey&&!ev.ctrlKey&&!ev.shiftKey&&!ev.altKey)one('#car-i [data-photo="3"]').click()
+ })
+ one('.bsecond>a',brief).addEventListener('click',()=>{fuel='all'})
+ let chapter=null, savedOpen=[]
+ function showChapter(id,go){
+  const target=el(id), current=target?.closest('.mainbook > section')
+  const next=id==='report'?'report':current?.id||'brief'
+  if(chapter!==next){
+   if(chapter==='report')costRows.forEach((row,i)=>row.open=savedOpen[i])
+   if(next==='report'){
+    savedOpen=costRows.map(row=>row.open)
+    costRows.forEach(row=>row.open=true)
+   }
+   if(next==='brief')delete page.dataset.chapter
+   else page.dataset.chapter=next
+   chapter=next
+   for(const s of chapters)s.classList.toggle('bactive',s===brief?next==='brief':next==='report'||next===s.id)
+   one('.whead').classList.toggle('paperhead',next!=='brief'||(window.scrollY>38&&id!=='top'))
+   for(const a of all('.whead nav a')){
+    const key=({cost:'five',alternatives:'list'})[next]||next
+    if(a.hash==='#'+key)a.setAttribute('aria-current','page')
+    else a.removeAttribute('aria-current')
+   }
+   page.classList.add('has-chapters')
+  }
+  if(target){
+   for(let host=target;host&&host!==page;host=host.parentElement){
+    if(host.tagName==='DETAILS')host.open=true
+   }
+  }
+ }
+ window.addEventListener('beforeprint',()=>{
+  for(const box of [...costRows,one('.breason')]){
+   if(!box.open){box.dataset.autoprint='';box.open=true}
+  }
+ })
+ window.addEventListener('afterprint',()=>{
+  for(const box of all('[data-autoprint]')){box.open=false;delete box.dataset.autoprint}
+ })
  function route(hash,go){
   let id=hash.slice(1)||'top',key=id.match(/^(car|front|paint|trim|cell|voice|deal|v)-([ifzblmagnxrjhw])$/)
   if(key){
@@ -322,13 +365,14 @@ $('#print').onclick=()=>window.print();
   if(id==='voice-table')cmp='market'
   for(const p of panels)p.hidden=p.id!==cmp
   for(const a of all('.comparenav a'))a.setAttribute('aria-current',String(a.hash==='#'+cmp))
-  if(id==='policy')el('policy').open=true
+  showChapter(id,go)
   if(id==='list'&&go==='manual'){collection=false;renderFavorites()}
   if(!go)return
   let target=el(id)
   if(key&&key[1]==='car')target=el('cars')
   else if(panels.some(m=>m.id===id))target=el('compare')
   else if(key&&!['v','trim'].includes(key[1]))target=one('.carjump',el('car-'+chosen))
+  if(target?.parentElement?.matches('details.bdisclose'))target=target.parentElement
   if(target)target.scrollIntoView({behavior:'instant',block:'start'})
  }
  function follow(hash){
@@ -375,7 +419,7 @@ $('#print').onclick=()=>window.print();
   let dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];touch=null
   if(Math.abs(dx)>50&&Math.abs(dx)>1.6*Math.abs(dy))show(dx<0?1:-1)
  },{passive:true})
- const scrollStyle=()=>head.classList.toggle('paperhead',window.scrollY>38)
+ const scrollStyle=()=>head.classList.toggle('paperhead',!!document.body.dataset.chapter||window.scrollY>38)
  window.addEventListener('scroll',scrollStyle,{passive:true});window.addEventListener('pageshow',scrollStyle)
  scrollStyle()
 })()

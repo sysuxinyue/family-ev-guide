@@ -2339,3 +2339,141 @@ dialog :focus-visible,.drivecover :focus-visible,.whead:not(.paperhead) :focus-v
  #five th,#five td{font-size:.77rem}
  #five thead th:last-child{width:26.5%}
 }
+
+/* Reading view */
+.bnarrow,.bend,.bshortcut{display:none}
+#brief{color:var(--ink);font-size:1rem;line-height:1.65}
+#brief h2{font:600 clamp(1.75rem,2.75vw,2.4rem)/1.28 var(--sans);letter-spacing:.01em}
+#brief h3{font:600 1.38rem/1.45 var(--sans)}
+#brief h4{font:600 1.2rem/1.4 var(--sans)}
+#brief .bkicker{color:var(--accent);font-size:.9rem;font-weight:550;letter-spacing:.09em;margin-bottom:6px}
+#brief a:not(.bvehicle,.bbutton),.bend a{font-weight:550;color:var(--accent);text-underline-offset:4px}
+#brief .bopening,#brief .bsecond,#brief .bcompare,#brief .bmore,#brief .bnote,.bend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 22px}
+#brief .bopening p{margin-top:9px;color:var(--mid);font-size:1.05rem}
+#brief .bbutton{border-radius:32px;padding:11px 21px;display:inline-flex;align-items:center;gap:14px;background:var(--action);color:#fff;font-size:.94rem;white-space:nowrap;font-weight:500}
+#brief .bbutton:hover{background:var(--accent-deep);text-decoration:none}
+#brief .bsecond{justify-content:flex-start;padding:13px 0 20px;margin:0 0 24px;border-bottom:1px solid var(--line);color:var(--faint);font-size:.96rem}
+#brief .bsecond span>a,#brief .bnote p>a{text-decoration:underline;text-decoration-color:var(--stroke)}
+#brief .bsecond>a{margin-left:auto}
+#brief .bcompare{margin-bottom:14px}
+#brief .bcompare a{font-size:.94rem}
+#brief .bvehicles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+#brief .bvehicle{overflow:hidden;display:block;background:white;border:1px solid var(--line);border-radius:14px;transition:border-color .2s;color:var(--ink)}
+#brief .bvehicle:hover{border-color:var(--accent);text-decoration:none}
+#brief .bvehicle img{display:block;width:100%;height:auto;aspect-ratio:2.18;object-fit:cover;object-position:center 55%}
+#brief .bvehicle>div{padding:17px 19px}
+#brief .bvehicle h4{display:flex;align-items:center;gap:9px}
+#brief .bvehicle h4 span{font-weight:500;font-size:.8rem;background:var(--panel);color:var(--mid);padding:2px 7px;border-radius:4px}
+#brief .bvehicle:first-child h4 span{background:var(--tint);color:var(--accent-deep)}
+#brief .bvehicle p{color:var(--faint);font-size:.95rem;margin-top:3px}
+#brief .bvehicle dl{display:grid;grid-template-columns:1fr 1fr;line-height:1.35;border-top:1px solid var(--line);margin-top:12px;padding-top:13px}
+#brief .bvehicle dt{font-size:.87rem;color:var(--faint)}
+#brief .bvehicle dd{font:550 1.5rem/1.24 var(--num);margin-top:3px}
+#brief .bvehicle dl>div+div dd{color:var(--accent-deep)}
+#brief .bvehicle dd small{font:500 .84rem/1 var(--sans);color:inherit}
+#brief .bassume{color:var(--faint);margin:12px 0 17px;font-size:.88rem}
+#brief .bnote{background:var(--tint);border-radius:13px;padding:16px 22px;color:var(--mid);flex-wrap:nowrap}
+#brief .bnote b{color:var(--accent-deep)}
+#brief .bnote>a{white-space:nowrap;font-size:.96rem}
+#brief .bmore,.bend{justify-content:flex-start;gap:10px 26px;font-size:.96rem;margin-top:18px}
+#brief .bmore>a:last-child,.bend>a:last-child{margin-left:auto}
+#five details.bdisclose{padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden;margin-top:10px}
+#five .bdisclose>summary{display:flex;align-items:center;gap:14px;padding:16px var(--fgap);font-size:1.025rem;list-style:none}
+#five .bdisclose>summary::-webkit-details-marker{display:none}
+#five .bdisclose>summary:after{content:"";flex:none;display:block;width:9px;height:9px;border-bottom:2px solid var(--accent);border-right:2px solid var(--accent);transform:rotate(45deg) translateY(-2px);margin:0 5px 0 auto}
+#five .bdisclose[open]>summary:after{transform:rotate(225deg) translateY(-2px)}
+#five .bdisclose>summary:focus-visible{outline-offset:-4px}
+#five .bdisclose>summary:hover{background:var(--panel)}
+#five .bdisclose>.fbox{border:none;border-top:1px solid var(--line);border-radius:0;margin:0;padding-top:18px}
+#five .breason{margin:4px 0 0;padding:0;border-top:0}
+#five .breason summary{padding:0;color:var(--accent);font-size:.95rem;font-weight:500}
+.bend{margin-top:26px;border-top:1px solid var(--line);padding-top:20px}
+@media screen{
+ .has-chapters .mainbook>section:not(.bactive),.has-chapters:not([data-chapter=report]) #report,body[data-chapter] .drivecover{display:none}
+ .has-chapters:not([data-chapter]) .bend,body[data-chapter=report] .bend>a:last-child{display:none}
+ .has-chapters .wfoot{margin-top:24px}
+ body[data-chapter] .mainbook{padding-top:100px}
+ body[data-chapter] .mainbook>section.bactive,body[data-chapter=report] .mainbook>section.bactive{margin-top:0}
+ body[data-chapter=report] .mainbook>section.bactive{margin-top:56px}
+ .has-chapters .mainbook #brief{margin-top:32px}
+ .whead.paperhead nav a[aria-current=page]{color:var(--accent);font-weight:650;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+ body[data-chapter=five] #five .fnav{display:flex;justify-content:space-between;margin:13px 0 16px;gap:8px}
+ body[data-chapter=five] #five .fnav a:not(:last-child){display:none}
+ body[data-chapter=five] #five .fnav a:last-child{margin:0}
+ body[data-chapter=five] #five .fnav .bshortnav{display:block!important}
+ #five .bdisclose #fsetup .frow h3{font-size:1.05rem}
+ .has-chapters:not([data-chapter]) .drivecover{height:clamp(500px,40vw,760px)}
+ .has-chapters:not([data-chapter]) .covertext{top:26%}
+ .has-chapters:not([data-chapter]) .drivecover h1{font-size:clamp(36px,3.3vw,64px);margin-top:7px}
+}
+@media screen and (max-width:1050px){
+ .whead nav{gap:16px}
+ #brief .bvehicles{gap:11px}
+ #brief .bvehicle>div{padding:13px}
+ #brief .bvehicle p{font-size:.86rem}
+ #brief .bopening p{font-size:1rem}
+ #brief .bnote{flex-wrap:wrap}
+}
+@media screen and (max-width:900px){
+ .whead nav{gap:0}
+ body[data-chapter] .mainbook{padding-top:111px}
+ .has-chapters:not([data-chapter]) .covertext{top:30%}
+ #brief .bopening{display:block;position:relative}
+ #brief .bbutton{position:absolute;right:0;top:21px;padding:8px 14px;font-size:.875rem;gap:8px}
+ #brief .bvehicle h4{font-size:1rem}
+ #brief .bvehicle p{min-height:2.8rem}
+}
+@media screen and (max-width:760px){
+ .bwide{display:none}.bnarrow{display:inline}
+ .whead nav a{font-size:clamp(13px,3.75vw,15px)!important}
+ .has-chapters:not([data-chapter]) .drivecover{height:clamp(435px,116vw,532px)}
+ .has-chapters:not([data-chapter]) .drivecover h1{font-size:clamp(25px,6.75vw,37px);line-height:1.16}
+ .has-chapters:not([data-chapter]) .covertext{top:32%}
+ .has-chapters:not([data-chapter]) .coverbar{row-gap:4px;bottom:2%}
+ .has-chapters:not([data-chapter]) .startview{padding:8px 18px;font-size:.88rem}
+ .has-chapters .mainbook #brief{margin-top:22px}
+ #brief .bopening p{font-size:.97rem}
+ #brief .bkicker{font-size:.8rem}
+ #brief .bbutton{font-size:.83rem;letter-spacing:0;gap:7px;padding:7px 12px;top:24px}
+ #brief .bsecond{gap:4px 16px;font-size:.9rem;margin-bottom:18px;padding:7px 0 14px}
+ #brief .bsecond>a{margin:3px 0 0}
+ #brief .bcompare{margin-bottom:10px;gap:5px}
+ #brief .bcompare h3{font-size:1.1rem}
+ #brief .bcompare a{font-size:.85rem}
+ #brief .bvehicles{grid-template-columns:1fr;gap:9px}
+ #brief .bvehicle{display:grid;grid-template-columns:33% minmax(0,1fr);align-items:center;border-radius:12px}
+ #brief .bvehicle>div{padding:12px 8px 12px 11px}
+ #brief .bvehicle img{aspect-ratio:1.32;object-fit:cover;border-radius:0 8px 8px 0}
+ #brief .bvehicle h4 span{font-size:.73rem}
+ #brief .bvehicle p{font-size:.82rem;min-height:auto}
+ #brief .bvehicle dl{border:0;margin-top:7px;padding:0}
+ #brief .bvehicle dt{font-size:.79rem}
+ #brief .bvehicle dd{font-size:1.15rem}
+ #brief .bvehicle dd small{font-size:.78rem}
+ #brief .bnote{padding:14px;gap:6px;font-size:.93rem}
+ #brief .bmore{gap:8px 14px}
+ #brief .bmore,#brief .bmore a,#brief .bnote>a{font-size:.88rem}
+ #brief .bmore>a:last-child{margin-left:0}
+ #five .bdisclose>summary{padding-block:13px}
+ #five .bdisclose>summary small{display:none}
+ #five .fverdict{padding-block:15px}
+ #five .fverdict h3{font-size:1.06rem}
+}
+@media screen and (max-width:370px){
+ #brief .bvehicle{grid-template-columns:30% minmax(0,1fr)}
+ #brief .bvehicle>div{padding-left:9px}
+ #brief .bbutton{gap:4px;padding-inline:9px}
+ #brief .bcompare h3{font-size:1rem}
+ #brief .bcompare a{font-size:.8rem}
+ #brief .bsecond{gap:4px 11px;font-size:.84rem}
+}
+@media print{.bend,#five .bdisclose>summary,#five .breason>summary{display:none}#five .bdisclose{overflow:visible;border:none}}
+@media screen and (min-width:761px){.whead nav .bwide{display:inline}}
+@media screen and (max-width:760px){.whead nav .bnarrow{display:inline}}
+@media screen and (max-width:380px){
+ .drivecover .eyebrow{letter-spacing:.07em;font-size:.78rem}
+ .drivecover .eyebrow:before,.drivecover .eyebrow:after{display:none}
+ .has-chapters:not([data-chapter]) .covertext{top:33%}
+}
+@media screen and (min-width:1100px){.has-chapters:not([data-chapter]) .drivecover{height:clamp(520px,42vw,810px)}}
+@media screen and (min-width:901px) and (max-width:990px){.whead nav{gap:13px}.whead nav a{font-size:.88rem!important}}
