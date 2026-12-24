@@ -2144,3 +2144,30 @@ dialog :focus-visible,.drivecover :focus-visible,.whead:not(.paperhead) :focus-v
 }
 #alternatives .whd a{color:var(--accent);font-weight:550;white-space:nowrap;text-decoration:underline}
 .extra-refs a{white-space:nowrap}
+
+/* 澎程 N70 */
+#car-n .nshots,#car-n .nduo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:14px 0}
+#car-n .nshots{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#car-n .fullshot{aspect-ratio:4/3}
+#car-n .narea{padding:20px 22px;border:1px solid var(--line);border-radius:12px;color:var(--mid);min-width:0;break-inside:avoid}
+#car-n .narea h4{font-weight:600;color:var(--ink);font-size:1.12rem;line-height:1.5;margin:0 0 6px}
+#car-n .narea p+p{margin-top:10px}
+#car-n .nfocus{background:var(--tint);border-color:transparent}
+#car-n .nfocus h4,#car-n .narea b{color:var(--accent-deep)}
+#car-n .narea+.narea:not(.nduo>div),#car-n .movbox,#car-n .seathd+.narea{margin-top:16px}
+#car-n .nbuttons{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}
+#car-n .nquote,#car-n .narea p a{color:var(--accent-deep);font-weight:550;text-decoration:underline;text-underline-offset:3px}
+#car-n .nbuttons a{font-size:.95rem;border-radius:7px;background:var(--tint);padding:8px 14px;text-decoration:none}
+#car-n .nbuttons a:first-child{background:var(--accent-deep);color:white}
+#car-n .modelpanel>.refs {margin:14px 0;display:flex;flex-wrap:wrap;gap:7px 18px;line-height:1.6;font-size:.94rem}
+#car-n .pgrid{--displaycols:3}
+#car-n .pframe img,#car-n .trimframe img{object-fit:cover}
+#car-n .pframe,#car-n .trimframe{aspect-ratio:4/3}
+@media(max-width:780px){
+ #car-n .nduo{grid-template-columns:minmax(0,1fr);gap:12px}
+ #car-n .narea{padding:15px}
+ #car-n .narea h4{font-size:1.04rem}
+ #car-n .nshots{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #car-n .nshots span{left:4px;bottom:4px;font-size:.8rem;padding:2px 6px}
+}
+@media(max-width:520px){#car-n .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -34,6 +34,8 @@ function energy(){const rate=Number(ratio.value)/100;$('#ratioOut').textContent=
 ratio.oninput=energy;energy();
 const model=$('#model'), invoice=$('#invoice'),insurance=$('#insurance'), extras=$('#extras'),back=$('#cashback');
 const tips={
+ n:'澎程 N70 Max 按指导价，未扣指定现车保险补贴。若选择免息，不要同时填互斥的保补。',
+ p:'澎程 N70 Pro 按指导价，不含置换补贴。双零重力可用座椅选项试算，如有折扣请直接改含选装开票价。',
  a:'按 602 公里纯电 Max 试算，主副驾零重力均为选装。选装价来自配置库，需核实组合条件。',
  f:'按 755 后驱闪充版试算。首购不计置换，未加四驱或其他选装包。',
  m:'按 643 公里标准版试算。仅当销售确认可享 6,000 元保补且你没有选互斥金融方案时，再填入另返。',
@@ -53,7 +55,7 @@ function calculate(){
 }
 const seatSel=$('#seatpack');
 function packageOptions(key,now){
- const data=key==='a'?[[0,'标配主副驾 12 向电调'],[6000,'副驾零重力 + 6,000 元'],[10000,'主驾零重力 + 10,000 元'],[16000,'双零重力试算 + 16,000 元']]:key==='m'?[[0,'基础版座椅'],[7000,now?'科技舒享套装 + 7,000 元':'按 12 月套装价模拟 + 7,000 元']]:key==='z'?[[0,now?'未加价或确认赠送':'不加座椅包'],[16000,'双零重力 + 16,000 元']]:key==='x'?[[0,'标配前排 10 点按摩'],...(now?[[5000,'AI 座椅套装 + 5,000 元']]:[]),[20000,'AI 座椅套装 + 20,000 元']]:[]
+ const data=['p','n'].includes(key)?[[0,'标配前排座椅'],[18000,'前排双零重力 + 18,000 元（配置表）']]:key==='a'?[[0,'标配主副驾 12 向电调'],[6000,'副驾零重力 + 6,000 元'],[10000,'主驾零重力 + 10,000 元'],[16000,'双零重力试算 + 16,000 元']]:key==='m'?[[0,'基础版座椅'],[7000,now?'科技舒享套装 + 7,000 元':'按 12 月套装价模拟 + 7,000 元']]:key==='z'?[[0,now?'未加价或确认赠送':'不加座椅包'],[16000,'双零重力 + 16,000 元']]:key==='x'?[[0,'标配前排 10 点按摩'],...(now?[[5000,'AI 座椅套装 + 5,000 元']]:[]),[20000,'AI 座椅套装 + 20,000 元']]:[]
  $('#packwrap').hidden=!data.length
  seatSel.replaceChildren(...data.map(([value,label])=>new Option(label,value)))
  seatSel.dataset.current=0
@@ -65,7 +67,7 @@ seatSel.onchange=()=>{
 $$('[data-pkg]').forEach(a=>a.onclick=()=>{model.value=a.dataset.pkg;prefill(true);seatSel.selectedIndex=1;seatSel.onchange()})
 function prefill(now){
  packageOptions(model.value,now);
- const c=cars.find(item=>item.id===model.value);invoice.value=c.guide-(now?c.cut:0);insurance.value=6500;extras.value=0;back.value=now?c.rebate:0;
+ const c=model.value==='p'?{id:'p',guide:209900,cut:0,rebate:0}:cars.find(item=>item.id===model.value);invoice.value=c.guide-(now?c.cut:0);insurance.value=6500;extras.value=0;back.value=now?c.rebate:0;
  mark($('#calcMode'),$('#calcMode [data-mode="'+(now?'now':'base')+'"]'));$('#tip').textContent=now?tips[c.id]:'按当前指导价重算，未假定明年继续提供 12 月活动。';calculate()
 }
 model.onchange=()=>prefill(!$('#calcMode [data-mode="base"][aria-pressed="true"]'));
@@ -168,7 +170,7 @@ $('#print').onclick=()=>window.print();
 (()=>{
  const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
  const root=$('#paints'),dialog=$('#paintview'),large=dialog.querySelector('img');
- const ids=['常规免费','限时免费','赠色待核','套件待核'];
+ const ids=['常规免费','限时免费','赠色待核','套件待核','选装 7,000 元'];
  let items=[],idx=0;
  function draw(i){
   idx=(i+items.length)%items.length;
@@ -260,7 +262,7 @@ $('#print').onclick=()=>window.print();
   el('threeinfo').hidden=collection
   el('jstore').hidden=!collection
   for(const row of all('.journeys'))row.hidden=!one('.journal:not([hidden])',row)
-  el('jstore').innerHTML=(likes.size?'这台设备上收藏了 '+likes.size+' 款车。':'点照片上的爱心，留下你想试的车。心选只保存在当前浏览器。')+' <button type="button">查看全部九款</button>'
+  el('jstore').innerHTML=(likes.size?'这台设备上收藏了 '+likes.size+' 款车。':'点照片上的爱心，留下你想试的车。心选只保存在当前浏览器。')+' <button type="button">查看全部十款</button>'
   one('button',el('jstore')).onclick=()=>{collection=false;renderFavorites()}
   one('#list h2').textContent=collection?'一起去试的车':'先一起看看这三辆'
  }
@@ -278,13 +280,13 @@ $('#print').onclick=()=>window.print();
   all('.trpic',panel).forEach(item=>item.hidden=state&&item.dataset.fee!=='常规免费')
   const ext=one('.trpic.exterior',panel)
   if(ext)all('.trpair',panel).forEach(v=>v.hidden=ext.hidden)
-  one('.pgrid',panel).style.setProperty('--displaycols',Math.min(4,opts.filter(x=>!x.hidden).length))
+  one('.pgrid',panel).style.setProperty('--displaycols',Math.min(panel.id==='paint-n'?3:4,opts.filter(x=>!x.hidden).length))
   b.textContent=state?'显示所有配色':'只看常规免费色'
  })
  all('[data-quote]').forEach(b=>b.onclick=()=>{el('model').value=b.dataset.quote;el('model').dispatchEvent(new Event('change'))})
  let active='front', cmp='seats'
  function route(hash,go){
-  let id=hash.slice(1)||'top',key=id.match(/^(car|front|paint|trim|cell|voice|deal|v)-([ifzblmagx])$/)
+  let id=hash.slice(1)||'top',key=id.match(/^(car|front|paint|trim|cell|voice|deal|v)-([ifzblmagnx])$/)
   if(key){
    chosen=key[2];active=({car:'front',trim:'paint',v:'deal'})[key[1]]||key[1]
   }
