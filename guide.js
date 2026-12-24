@@ -34,6 +34,11 @@ function energy(){const rate=Number(ratio.value)/100;$('#ratioOut').textContent=
 ratio.oninput=energy;energy();
 const model=$('#model'), invoice=$('#invoice'),insurance=$('#insurance'), extras=$('#extras'),back=$('#cashback');
 const tips={
+ r:"先按指导价。12 月官网列前排双零重力赠送，务必确认明年提车保留。选装自费在下方试算。",
+ w:"按深圳科发店列出的直减 2 万元模拟。问清全款、首购和跨年交车条件。",
+ j:"按观澜大道店 12 月 20 日的优惠模拟，核实首购全款是否能减 8,000 元。",
+ h:"按 37 度增程四驱 Max，未减礼包或选装基金。可单选副驾零重力试算。",
+
  n:'澎程 N70 Max 按指导价，未扣指定现车保险补贴。若选择免息，不要同时填互斥的保补。',
  p:'澎程 N70 Pro 按指导价，不含置换补贴。双零重力可用座椅选项试算，如有折扣请直接改含选装开票价。',
  a:'按 602 公里纯电 Max 试算，主副驾零重力均为选装。选装价来自配置库，需核实组合条件。',
@@ -55,7 +60,7 @@ function calculate(){
 }
 const seatSel=$('#seatpack');
 function packageOptions(key,now){
- const data=['p','n'].includes(key)?[[0,'标配前排座椅'],[18000,'前排双零重力 + 18,000 元（配置表）']]:key==='a'?[[0,'标配主副驾 12 向电调'],[6000,'副驾零重力 + 6,000 元'],[10000,'主驾零重力 + 10,000 元'],[16000,'双零重力试算 + 16,000 元']]:key==='m'?[[0,'基础版座椅'],[7000,now?'科技舒享套装 + 7,000 元':'按 12 月套装价模拟 + 7,000 元']]:key==='z'?[[0,now?'未加价或确认赠送':'不加座椅包'],[16000,'双零重力 + 16,000 元']]:key==='x'?[[0,'标配前排 10 点按摩'],...(now?[[5000,'AI 座椅套装 + 5,000 元']]:[]),[20000,'AI 座椅套装 + 20,000 元']]:[]
+ const data=key==='r'?[[0,now?'标配或确认赠送双零重力':'标配座椅'],[20000,'自费双零重力 + 20,000 元'],[10000,'自费单张零重力 + 10,000 元']]:['p','n'].includes(key)?[[0,'标配前排座椅'],[18000,'前排双零重力 + 18,000 元（配置表）']]:['h','a'].includes(key)?[[0,'标配主副驾 12 向电调'],[6000,'副驾零重力 + 6,000 元'],[10000,'主驾零重力 + 10,000 元'],[16000,'双零重力试算 + 16,000 元']]:key==='m'?[[0,'基础版座椅'],[7000,now?'科技舒享套装 + 7,000 元':'按 12 月套装价模拟 + 7,000 元']]:key==='z'?[[0,now?'未加价或确认赠送':'不加座椅包'],[16000,'双零重力 + 16,000 元']]:key==='x'?[[0,'标配前排 10 点按摩'],...(now?[[5000,'AI 座椅套装 + 5,000 元']]:[]),[20000,'AI 座椅套装 + 20,000 元']]:[]
  $('#packwrap').hidden=!data.length
  seatSel.replaceChildren(...data.map(([value,label])=>new Option(label,value)))
  seatSel.dataset.current=0
@@ -170,7 +175,7 @@ $('#print').onclick=()=>window.print();
 (()=>{
  const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
  const root=$('#paints'),dialog=$('#paintview'),large=dialog.querySelector('img');
- const ids=['常规免费','限时免费','赠色待核','套件待核','选装 7,000 元'];
+ const ids=['常规免费','限时免费','赠色待核','套件待核','选装 7,000 元','选装 3,000 元'];
  let items=[],idx=0;
  function draw(i){
   idx=(i+items.length)%items.length;
@@ -254,17 +259,34 @@ $('#print').onclick=()=>window.print();
  let chosen='i', collection=false, likes=new Set()
  try{likes=new Set(JSON.parse(localStorage.getItem('bay-favorites')||'[]'))}catch{}
  const f=el('favoriteonly')
+ let fuel='all'
+ for(const b of all('[data-modef]'))b.onclick=()=>{fuel=b.dataset.modef;collection=false;renderFavorites()}
+ const commute=el('commute')
+ function refreshWeek(){
+  const daily=+commute.value,total=5*daily
+  el('commutevalue').textContent=daily
+  el('weekvalue').textContent='五天共 '+total+' 公里'
+  for(const box of all('[data-routekm]')){
+   const d=Math.floor(Number(box.dataset.routekm)*.42+1e-7),delta=d-total
+   one('b',box).textContent=d+' km'
+   one('small',box).textContent=delta>=0?'还余 '+delta+' 公里':'还差 '+(-delta)+' 公里'
+   box.classList.toggle('low',delta<0)
+  }
+ }
+ commute.oninput=refreshWeek;refreshWeek()
  function renderFavorites(){
   all('.myheart').forEach(b=>{const active=likes.has(b.dataset.fav);b.setAttribute('aria-pressed',active);b.title=active?'取消心选':'加入心选'})
   one('b',f).textContent=likes.size
   f.setAttribute('aria-pressed',collection)
-  all('.journal').forEach(v=>v.hidden=collection&&!likes.has(v.dataset.modelkey))
-  el('threeinfo').hidden=collection
+  all('.journal').forEach(v=>v.hidden=collection?!likes.has(v.dataset.modelkey):(fuel!=='all'&&v.dataset.fuel!==fuel))
+  el('threeinfo').hidden=collection||fuel!=='all'
+  el('drivefilter').hidden=collection
+  all('[data-modef]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modef===fuel)))
   el('jstore').hidden=!collection
   for(const row of all('.journeys'))row.hidden=!one('.journal:not([hidden])',row)
-  el('jstore').innerHTML=(likes.size?'这台设备上收藏了 '+likes.size+' 款车。':'点照片上的爱心，留下你想试的车。心选只保存在当前浏览器。')+' <button type="button">查看全部十款</button>'
-  one('button',el('jstore')).onclick=()=>{collection=false;renderFavorites()}
-  one('#list h2').textContent=collection?'一起去试的车':'先一起看看这三辆'
+  el('jstore').innerHTML=(likes.size?'这台设备上收藏了 '+likes.size+' 款车。':'点照片上的爱心，留下你想试的车。心选只保存在当前浏览器。')+' <button type="button">查看全部车型</button>'
+  one('button',el('jstore')).onclick=()=>{collection=false;fuel='all';renderFavorites()}
+  one('#list h2').textContent=collection?'一起去试的车':fuel==='ext'?'五款增程，先选哪一辆？':fuel==='bev'?'九款纯电，按推荐分看':'先一起看看这三辆'
  }
  for(const b of all('.myheart'))b.onclick=()=>{
   const k=b.dataset.fav;likes.has(k)?likes.delete(k):likes.add(k)
@@ -280,13 +302,13 @@ $('#print').onclick=()=>window.print();
   all('.trpic',panel).forEach(item=>item.hidden=state&&item.dataset.fee!=='常规免费')
   const ext=one('.trpic.exterior',panel)
   if(ext)all('.trpair',panel).forEach(v=>v.hidden=ext.hidden)
-  one('.pgrid',panel).style.setProperty('--displaycols',Math.min(panel.id==='paint-n'?3:4,opts.filter(x=>!x.hidden).length))
+  one('.pgrid',panel).style.setProperty('--displaycols',Math.min(['paint-n','paint-r','paint-j'].includes(panel.id)?3:4,opts.filter(x=>!x.hidden).length))
   b.textContent=state?'显示所有配色':'只看常规免费色'
  })
  all('[data-quote]').forEach(b=>b.onclick=()=>{el('model').value=b.dataset.quote;el('model').dispatchEvent(new Event('change'))})
  let active='front', cmp='seats'
  function route(hash,go){
-  let id=hash.slice(1)||'top',key=id.match(/^(car|front|paint|trim|cell|voice|deal|v)-([ifzblmagnx])$/)
+  let id=hash.slice(1)||'top',key=id.match(/^(car|front|paint|trim|cell|voice|deal|v)-([ifzblmagnxrjhw])$/)
   if(key){
    chosen=key[2];active=({car:'front',trim:'paint',v:'deal'})[key[1]]||key[1]
   }
