@@ -2229,3 +2229,113 @@ dialog :focus-visible,.drivecover :focus-visible,.whead:not(.paperhead) :focus-v
  .rimage img{aspect-ratio:1.72}
 }
 @media print{#drivefilter,.rweek input,.rends{display:none!important}}
+
+/* Five years without a home charger */
+#five{--fgap:clamp(16px,2.2vw,32px);font-size:1rem;line-height:1.75}
+#five [hidden]{display:none!important}
+#five .flabel{font:600 .86rem/1.5 var(--sans);color:var(--accent);letter-spacing:.1em;margin-bottom:7px}
+#five h3{font:600 clamp(1.15rem,1.5vw,1.35rem)/1.45 var(--sans);color:var(--ink);letter-spacing:0}
+#five h4{font:600 1rem/1.5 var(--sans);margin:17px 0 5px}
+#five p{color:var(--mid);line-height:1.8;margin-top:9px}
+#five .fdeck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#five .fcard,#five .fbox{border:1px solid var(--line);border-radius:17px;overflow:hidden;background:var(--surface)}
+#five .fcard img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;object-position:center 55%}
+#five .fcard>div{padding:18px 20px}
+#five .fcard.fwin{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#five small,#five .fmonth,#five .fbase,#five .fmemo{font-size:.9rem;color:var(--faint);line-height:1.65;font-weight:400}
+#five .fbase{border-top:1px solid var(--line);margin-top:13px;padding-top:12px;color:var(--mid)}
+#five .famount{color:var(--accent-deep);margin:13px 0 4px;font-size:1rem;line-height:1.22}
+#five .famount strong{font:600 clamp(1.85rem,3.25vw,2.6rem)/1.12 var(--num);letter-spacing:-.03em}
+#five .famount span{display:inline-block;font-size:.86rem;color:var(--faint);margin-left:6px}
+#five .fverdict{background:var(--tint);border-radius:16px;padding:21px var(--fgap);margin-top:16px}
+#five .fverdict h3{color:var(--accent-deep)}
+#five a,.mainbook .flink,#five .frow button{color:var(--accent);font-weight:550;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.mainbook .flink{display:inline-block;padding-block:7px;font-size:.96rem}
+#list>.flink{padding:0 0 18px}
+#range>.flink{margin-top:12px}
+#five .fnav{display:flex;align-items:center;gap:7px 26px;margin:18px 0 24px;flex-wrap:wrap}
+#five .fnav a:last-child{margin-left:auto}
+#five .fbox{padding:var(--fgap);margin-top:18px}
+#five .frow{display:flex;align-items:center;gap:15px;justify-content:space-between}
+#five .frow button{font-size:.95rem;padding:5px 0}
+#five .finputs,#five #fcomfort{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 20px;margin:18px 0}
+#five #fcomfort{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+#five #fcomfort h4{margin-top:0;color:var(--accent-deep)}
+#five #fcomfort a{font-size:.88rem}
+#five #fcomfort p{margin:6px 0 12px}
+#five .finputs label{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:5px;font-size:.93rem;color:var(--mid)}
+#five .finputs :is(input,select){display:block;width:100%;min-width:0;margin:0;padding:9px 10px;height:46px;line-height:1.5;font-size:1rem;border:1px solid var(--stroke);border-radius:8px;background-color:var(--surface);font-weight:500;text-align:left}
+#five .finputs input:invalid{border-color:var(--attention)}
+#five #ferror,#five .fover{color:var(--attention);font-weight:600}
+#five details{border:0;border-top:1px solid var(--line);margin-top:17px;background:none;border-radius:0;padding:0}
+#five details+details{margin-top:10px}
+#five summary{color:var(--accent-deep);font-size:1rem;padding:10px 0 3px;line-height:1.6;font-weight:600;cursor:pointer}
+#five #fnotes{border:1px solid var(--line);border-radius:14px;background:white;padding:16px var(--fgap)}
+#five #fnotes summary{padding:2px 0}
+#five .fmemo{margin-top:12px}
+#five table{white-space:normal;table-layout:fixed;width:100%;margin-top:18px;font-size:1rem;line-height:1.5}
+#five th,#five td{padding:10px 12px;text-align:right;color:var(--mid);font-variant-numeric:tabular-nums}
+#five tbody th{font-weight:450}
+#five th:first-child{text-align:left;width:31%}
+#five thead th{background:var(--panel)}
+#five tr.ftotal>*{color:var(--accent-deep);font-weight:650;background:var(--tint)}
+#five tbody tr:not(.ftotal):hover{background:var(--paper)}
+#five #fprice,#five #fseat,#five #flong{margin-top:17px}
+@media(max-width:1000px){
+ #five .finputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #five .fdeck{gap:10px}
+ #five .fcard>div{padding:14px}
+ #five .famount span{margin-left:0}
+ #five #fcomfort{grid-template-columns:1fr;gap:14px}
+ #five #fcomfort>div+div{border-top:1px solid var(--line);padding-top:14px}
+}
+@media(max-width:760px){
+ #five .fdeck{grid-template-columns:1fr}
+ #five .fcard{display:grid;grid-template-columns:34% minmax(0,1fr);align-items:center;border-radius:13px}
+ #five .fcard img{aspect-ratio:1.35;object-fit:cover;object-position:center;border-radius:0 7px 7px 0}
+ #five .fcard>div{padding:11px 6px 11px 12px}
+ #five .fcard h3{font-size:1.04rem;line-height:1.4}
+ #five .famount{margin:5px 0 4px;font-size:.85rem}
+ #five .famount strong{font-size:1.58rem}
+ #five .famount span,#five .fcard small,#five .fmonth,#five .fbase{font-size:.805rem;line-height:1.55}
+ #five .fbase{border:0;margin:0;padding:0}
+ #five .fnav{display:grid;grid-template-columns:1fr 1fr;gap:9px 2px;font-size:.93rem}
+ #five .fnav a:last-child{margin:0}
+ #five .finputs{gap:14px 10px}
+ #five .finputs label{font-size:.88rem;line-height:1.55}
+ #five .finputs :is(input,select){padding:8px 4px}
+ #five table{font-size:.875rem;width:calc(100% + 20px);margin-inline:-10px}
+ #five th,#five td{padding:9px 4px;letter-spacing:-.01em}
+ #five th:first-child{width:30%}
+ #five #fnotes{padding:15px}
+}
+@media(max-width:400px){
+ #five .finputs label:has(select){grid-column:1/-1}
+ #five .fcard{grid-template-columns:30% minmax(0,1fr)}
+ #five table{font-size:.805rem}
+ #five th,#five td{padding-inline:2px}
+}
+@media(max-width:350px){
+ #five .fmonth,#five .fbase{font-size:.78rem}
+ #five .famount strong{font-size:1.35rem}
+ #five .fcard>div{padding-left:8px}
+ #five .fbox{padding:13px}
+ #five table{font-size:.78rem}
+}
+@media print{#five .fbox{overflow:visible}#five .fdeck{grid-template-columns:repeat(3,1fr)}#five .fnav,#five button{display:none}#five tr,#five .fcard{break-inside:avoid}}
+
+#five #fquick{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 18px;background:var(--tint);color:var(--accent-deep);font-weight:550;padding:12px 15px;border-radius:10px;font-size:.94rem;margin:14px 0}
+#five #ftrade{border-top:1px solid #bfd5db;margin-top:12px;padding-top:12px}
+#five #fmove{margin-top:18px}
+@media(max-width:760px){
+ #five :is(#ftable,#fcharge,#fscenarios){margin-inline:-9px}
+ #five #fscenarios .fmemo{margin-inline:9px}
+ #five table{margin-inline:0;width:100%}
+ #five thead th:last-child{width:26%}
+ #five th:first-child{width:28%}
+ #five .finputs label:has(select){grid-column:1/-1}
+}
+@media(max-width:360px){
+ #five th,#five td{font-size:.77rem}
+ #five thead th:last-child{width:26.5%}
+}

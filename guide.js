@@ -379,3 +379,180 @@ $('#print').onclick=()=>window.print();
  window.addEventListener('scroll',scrollStyle,{passive:true});window.addEventListener('pageshow',scrollStyle)
  scrollStyle()
 })()
+
+;(()=>{
+/* TCO in yuan. City and road duty are mutually exclusive. Modelled consumption is at the battery. */
+const fiveCars = {
+ i:{short:'理想 i6',name:'理想 i6',trim:'两驱标准版',pic:'photos/947c661ca123ca.webp',s:96,city:16,road:20,oil:0,guide:249800,cut:10000,pack:0,tire:4400,grade:0},
+ r:{short:'理想 L6',name:'理想 L6',trim:'Ultra 四驱',pic:'photos/erev-lwhitei11.webp',s:51,city:20,road:23,oil:7.1,guide:249800,cut:0,pack:20000,tire:4400,grade:95},
+ n:{short:'澎程 N70 Max',name:'小米澎程 N70',trim:'Max 四驱',pic:'photos/n70-max.webp',s:76,city:20,road:22,oil:6.1,guide:239900,cut:0,pack:18000,tire:4000,grade:92},
+ p:{short:'澎程 N70 Pro',name:'小米澎程 N70',trim:'Pro 前驱',pic:'photos/n70-pro.webp',s:52,city:19,road:22,oil:5.7,guide:209900,cut:0,pack:18000,tire:4000,grade:92}
+};
+const fiveKeys=['i','r','n'];
+function fiveParams(o,key){
+ const id=key==='n'?o.version:key, c=fiveCars[id], off=o.offer==='now';
+ const seatCost=o.lounge && !(id==='r'&&off)?c.pack:0;
+ const invoice=c.guide-(off?c.cut:0)+seatCost+o[key+'adj'];
+ return {...c,id,key,invoice,seatCost,value:o[key+'res'],first:o[key+'first'],renew:o[key+'renew'],extra:o[key+'extra'],tire:o[key+'tire'],city:o[key+'city'],road:o[key+'road'],oil:o[key+'oil']||0};
+}
+function fiveModel(o){
+ const cityKm=o.commute*o.days+o.local*12, tripKm=o.leg*2*o.trips;
+ const year=cityKm+tripKm, distance=5*year, efficiency=1-o.loss/100;
+ const parking=60*o.park, toll=tripKm*5*o.toll, daily=60*o.other;
+ const cars=fiveKeys.map(k=>{
+  const c=fiveParams(o,k), electric=k==='i', battery=c.s*o.capacity/100;
+  const cityRange=battery*.60*100/c.city;
+  const cityDemand=Math.ceil(cityKm/cityRange-1e-9)||0;
+  const visits=electric?cityDemand:Math.min(cityDemand,o.visits);
+  const cityE=Math.min(cityKm,visits*cityRange),cityGas=Math.max(0,cityKm-cityE);
+  const tripRange=battery*(o.soc-15)/c.road;
+  const localTripEV=(o.dest==='yes'?2*Math.min(o.leg,tripRange):Math.min(2*o.leg,tripRange))*o.trips;
+  const tripE=electric?tripKm:localTripEV;
+  const tripGas=tripKm-tripE;
+  const cityKWh=(cityE*c.city+localTripEV*c.road)/100/efficiency;
+  const roadKWh=(tripE-localTripEV)*c.road/100/efficiency;
+  const petrolKm=cityGas+tripGas, litres=(cityGas+tripGas*(1+o.fuelExtra/100))*c.oil/100;
+  const evRatio=year?(cityE+tripE)/year:1;
+  const electricBill=5*(cityKWh*o.cityRate+roadKWh*o.roadRate);
+  const gasBill=5*litres*(c.grade===95?o.g95:o.g92);
+  const chargeFees=5*visits*o.stopFee;
+  const insurance=c.first+4*c.renew;
+  const wheel=distance/50000*c.tire;
+  const check=Math.max(5,Math.floor(distance/20000)),fluid=Math.max(1,Math.floor(distance/80000));
+  const plugs=Math.floor(petrolKm*5/40000);
+  const engineVisits=k==='i'?0:k==='r'?Math.max(5,Math.floor(petrolKm*5/10000)):1+Math.max(1,Math.floor(petrolKm*4/30000));
+  const baseline=k==='i'?400*check+600*fluid:k==='r'?400*check+800*fluid+800*engineVisits+150*Math.floor(engineVisits/2)+500*plugs:1414+3540+800+800*(check-5)+900*Math.max(0,engineVisits-2)+500*plugs;
+  const service=Math.max(0,baseline+c.extra);
+  const basicTax=c.invoice/1.13*.1, tax=Math.round(basicTax-Math.min(15000,basicTax/2));
+  const upfront=c.invoice+tax+500+c.first;
+  const energy=electricBill+gasBill;
+  const roadExtra=Math.max(0,o.leg-tripRange);
+  const running=energy+chargeFees+insurance+service+wheel+parking+toll+daily;
+  const spend=upfront+running-c.first;
+  const resale=c.guide*c.value/100;
+  const net=spend-resale;
+  return {...c,cityRange,tripRange,cityE,cityGas,tripE,tripGas,cityKWh,roadKWh,litres,visits,cityDemand,evRatio,petrolKm,electricBill,gasBill,chargeFees,insurance,wheel,engineVisits,baseline,service,tax,upfront,energy,roadExtra,running,spend,resale,net,parking,toll,daily};
+ });
+ const sorted=cars.slice().sort((a,b)=>a.net-b.net);
+ return {year,cityKm,tripKm,distance,cars,sorted};
+}
+const defaults={"commute":20,"days":240,"local":250,"leg":400,"trips":3,"visits":52,"soc":90,"dest":"yes","version":"n","offer":"now","lounge":false,"park":250,"toll":0.5,"other":50,"cityRate":1.2,"roadRate":1.8,"loss":6,"capacity":100,"g95":8.71,"g92":8.04,"fuelExtra":15,"stopFee":0};
+const root=document.getElementById('five'), at=s=>root.querySelector('#f'+s);
+const mount=(id,s)=>at(id).innerHTML=s;
+const fmt=n=>Math.round(n).toLocaleString('zh-CN'), wan=n=>(n/10000).toFixed(2), pct=n=>Math.round(100*n)+'%';
+const carDefault=c=>({adj:0,first:6000,renew:5000,extra:0,tire:c.tire,city:c.city,road:c.road,oil:c.oil,res:35});
+const setCar=(o,k,car)=>{for(const [s,v] of Object.entries(carDefault(car)))o[k+s]=v};
+for(const k of fiveKeys)setCar(defaults,k,fiveCars[k]);
+let o={...defaults};
+function field(key,title,low,high,step=1){
+ const opts=Array.isArray(low);
+ const input=opts?'<select data-f="'+key+'">'+low.map(([v,s])=>'<option value="'+v+'">'+s+'</option>').join('')+'</select>':'<input type="number" inputmode="'+(low<0?'text':step<1?'decimal':'numeric')+'" required data-f="'+key+'" min="'+low+'" max="'+high+'" step="'+step+'">';
+ return '<label><span>'+title+'</span>'+input+'</label>';
+}
+const inputs=(id,arr)=>mount(id,arr.map(args=>field(...args)).join(''));
+inputs('basic',[
+ ['commute','通勤往返 · 公里/天',0,150],['local','每月其他市区里程 · 公里',0,2500],
+ ['trips','每年长途往返 · 趟',0,60],['cityRate','市区每度电含服务费 · 元',0,6,0.01],
+ ['visits','增程车市区充电频率上限',[[10000,'按需充电'],[52,'每周一次'],[26,'每两周一次'],[12,'每月一次'],[0,'市区只用油']]],
+ ['offer','下单条件',[['now','2026 年 12 月权益'],['base','无优惠，按指导价']]],
+ ['version','澎程 N70 版本',[['n','Max 四驱 · 76 度'],['p','Pro 前驱 · 52 度']]],
+ ['lounge','主副驾座椅',[[false,'标配及所含赠送'],[true,'都要双零重力']]]
+]);
+inputs('more',[
+ ['days','每年通勤天数',0,365],['leg','长途单程 · 公里',1,1500],['soc','出发电量 · %',20,100],
+ ['dest','返程前能否充回出发电量',[['yes','能，按市区电价'],['no','不能，途中补能']]],
+ ['roadRate','高速每度电含服务费 · 元',0,6,0.01],['stopFee','每次市区补电另付停车 · 元',0,100,.5],
+ ['g95','95 号汽油 · 元/升',1,30,.01],['g92','92 号汽油 · 元/升',1,30,.01],
+ ['loss','充电损失率 · %',0,30],['capacity','平均可用容量占标称 · %',60,100],['fuelExtra','高速油耗上浮 · %',0,100],
+ ['toll','高速通行 · 元/公里',0,3,.01],['park','每月固定停车 · 元',0,5000],['other','每月洗车等 · 元',0,3000]
+]);
+mount('custom',fiveKeys.map(k=>'<h4 id="fcname'+k+'"></h4><div class="finputs">'+[
+ ['adj','车价调整 · 元',-120000,120000],['first','首年保险 · 元',0,30000],['renew','续保每年 · 元',0,30000],
+ ['res','卖车价占原指导价 · %',0,90,.1],['extra','五年保养调整 · 元',-50000,50000],['tire','一套轮胎 · 元',0,30000],
+ ['city','市区电耗 · 度/百公里',8,60,.1],['road','高速电耗 · 度/百公里',8,60,.1],
+ ...(k==='i'?[]:[['oil','低电量油耗 · 升/百公里',3,20,.1]])
+].map(([s,...args])=>field(k+s,...args)).join('')+'</div>').join(''));
+const controls=Array.from(root.querySelectorAll('[data-f]'));
+function populate(onlyN=false){for(const el of controls)if(!onlyN||el.dataset.f[0]==='n')el.value=String(o[el.dataset.f])}
+function update(e){
+ if(!e.target.dataset.f)return;
+ if(e.target.dataset.f==='version'){
+  o.version=e.target.value;
+  setCar(o,'n',fiveCars[o.version]);populate(true);
+ }
+ let invalid=controls.find(el=>!el.validity.valid);
+ at('error').hidden=!invalid;
+ if(invalid){
+  at('error').textContent='请检查「'+invalid.closest('label').querySelector('span').textContent+'」，范围 '+invalid.min+' 至 '+invalid.max+'，最小步长 '+invalid.step+'。下方仍为上一次完整试算。';
+  return;
+ }
+ for(const el of controls){
+  let k=el.dataset.f;
+  o[k]=typeof defaults[k]==='number'?Number(el.value):k==='lounge'?el.value==='true':el.value;
+ }
+ render();
+}
+root.addEventListener('input',update);
+root.addEventListener('change',update);
+at('reset').onclick=()=>{o={...defaults};at('error').hidden=true;populate();render()};
+function table(label,cars,rows){
+ const name=c=>c.key==='n'?'N70 '+(c.id==='p'?'Pro':'Max'):c.short;
+ return '<table aria-label="'+label+'"><thead><tr><th scope="col">'+label+'</th>'+cars.map(c=>'<th scope="col">'+name(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([s,v,b])=>'<tr'+(b?' class="ftotal"':'')+'><th scope="row">'+s+'</th>'+cars.map((c,j)=>'<td>'+(typeof v==='string'?fmt(c[v]):v(c,j))+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+const money=(a,b)=>Math.round(a)===Math.round(b)?'持平':(a>b?'多花 ':'少花 ')+fmt(Math.abs(a-b))+' 元';
+const cap=c=>c.upfront>270000?'超上限 '+fmt(c.upfront-270000)+' 元':c.upfront<=250000?'在 25 万内':'距上限 '+fmt(270000-c.upfront)+' 元';
+function render(){
+ const m=fiveModel(o), cars=m.cars,[i,r,n]=cars, pro=n.id==='p', now=o.offer==='now', best=m.sorted.filter(c=>c.upfront<=270000);
+ const first=best[0], second=best[1], close=second&&second.net-first.net<3000;
+ at('max').hidden=pro;at('pro').hidden=!pro;
+ mount('context','每年约 '+fmt(m.year)+' 公里，五年共 '+fmt(m.distance)+' 公里。按'+(now?' 12 月权益':'指导价')+'、'+(o.lounge?'三车都带双零重力':'标配及赠送')+'试算，含保险、停车、保养和折旧。');
+ for(const c of cars){
+  at('cname'+c.key).textContent=c.short+' · '+c.trim;
+  at(c.key).parentElement.classList.toggle('fwin',c===first);
+  let seat=c.key==='i'?'双零重力标配':c.key==='r'&&now?'双零重力赠送':o.lounge?'已加双零重力':'标准座椅';
+  mount(c.key,'<h3>'+c.short+'</h3><small>'+c.trim+' · '+seat+'</small><div class="famount"><strong>'+wan(c.net)+'</strong> 万元 <span>五年净成本</span></div><div class="fmonth">月均 '+fmt(c.net/60)+' 元 · 年均市区补电 '+c.visits+' 次</div><div class="fbase'+(c.upfront>270000?' fover':'')+'">落地 '+wan(c.upfront)+' 万 · '+cap(c)+'</div>');
+ }
+ let decision=!first?'三辆都超过 27 万，先减选装或重新谈价':close?first.short+' 和 '+second.short+' 费用接近':first.short+' 在预算内'+(second?'五年花费最低':'，其余两辆超预算');
+ mount('pick',decision);
+ let lead=second?'和 '+second.short+' 相比，'+first.short+' 五年'+money(first.net,second.net)+'，平均每月相差约 '+fmt((second.net-first.net)/60)+' 元。':'';
+ let why=!first?'先按标准座椅试算，并核实实际开票价。':first.key==='i'?'你们有方便的公共快充，i6 一次能覆盖更多天的市区用车，太太常坐的副驾也自带腿托。':first.key==='r'?'L6 适合希望长途直接加油、又喜欢理想座椅的家庭。先试低电量时后排的声音和振动。':(pro?'Pro 靠较低的车价省钱。愿意多去充电站，或者偶尔烧油，再考虑它。':'Max 在长途少一次找桩的同时，还保留了大电池。先试地库开门空间和副驾腿托。');
+ if(first&&first.key==='i'&&i.visits>o.visits)why+='若每年连 '+i.visits+' 次市区充电都不方便，优先试能加油的增程车。';
+ if(first&&o.visits!==10000&&o.visits<r.cityDemand&&first.key!=='r')why+=' 在你设定的频率下，L6 每年约有 '+fmt(r.cityGas)+' 公里市区里程需要用油。';
+ mount('reason',lead+why);
+ const weigh=(c)=>c.upfront>270000?c.short+' 超过落地上限':c.short+' 每月比 i6 '+money(c.net/60,i.net/60);
+ mount('trade',i.upfront>270000?'如果仍想选纯电，先确认 i6 能否再省 '+fmt(i.upfront-270000)+' 元落地费用。':'<b>如果更在意长途不等桩</b>　'+weigh(n)+'，'+weigh(r)+'。'+(n.upfront<=270000&&n.net<r.net?'两款增程中先试小米，重点看宽车身和副驾。若更喜欢理想的后排和服务，再看 L6 的座椅权益。':'两车都能加油接力，预算内优先看太太坐得更舒服的那辆。'));
+ mount('quick','<a href="#five">回看三车结果 ↑</a><span>五年净成本　i6 '+wan(i.net)+' 万 · L6 '+wan(r.net)+' 万 · N70 '+wan(n.net)+' 万</span>');
+ mount('summary','每年市区 '+fmt(m.cityKm)+' 公里，高速 '+fmt(m.tripKm)+' 公里。单看日常养车，i6 对比 L6 五年'+money(i.running,r.running)+'，对比 '+n.short+' '+money(i.running,n.running)+'。');
+ mount('table',table('费用 · 元',cars,[
+ ['含税车价','invoice'],['购置税','tax'],['首年险及上牌',c=>fmt(c.first+500)],['落地价','upfront',true],
+ ['电费','electricBill'],['油费','gasBill'],['充电另付停车','chargeFees'],['五年保险','insurance'],['保养','service'],['轮胎损耗','wheel'],['固定停车','parking'],['高速通行','toll'],['洗车等','daily'],['五年养车费','running',true],['五年总支出','spend'],['预计卖车收回','resale'],['五年净成本','net',true],['每月分摊',c=>fmt(c.net/60)]
+ ]));
+ mount('gaps',[r,n].map(c=>'<p><b>'+c.short+' 相对 i6</b>　落地'+money(c.upfront,i.upfront)+'，油电'+money(c.energy,i.energy)+'，保养'+money(c.service,i.service)+'，五年总支出'+money(c.spend,i.spend)+'。卖车时如果'+(c.spend>=i.spend?'它比 i6':'i6 比它')+'多卖 '+fmt(Math.abs(c.spend-i.spend))+' 元，两车的五年净成本就相同。</p>').join(''));
+
+ const scenario=v=>fiveModel({...o,...v}).cars;
+ const promo=scenario({offer:'now'}), base=scenario({offer:'base'}), chairs=scenario({lounge:true}), rare=scenario({visits:26});
+ const sims=[['当前设置',cars],['12 月权益',promo],['无优惠',base],['都要双零重力',chairs],['每两周充一次¹',rare],['每月充一次¹',scenario({visits:12})],['通勤 10 公里',scenario({commute:10})],['通勤 30 公里',scenario({commute:30})]];
+ mount('scenarios',table('净成本 · 万',cars,sims.map(([key,v],idx)=>[key,(_,j)=>wan(v[j].net)+(v[j].upfront>270000?'*':''),!idx]))+'<div class="fmemo">* 表示落地超过 27 万。¹ 仅限制两辆增程的市区充电频率，纯电按需充。通勤行改的是每日往返总距离。</div>');
+ const weekly=scenario({visits:52});
+ mount('move','<b>搬家后充电变麻烦</b>　如果增程车从最多每周充一次变成每两周充一次，L6 五年油电合计'+money(rare[1].energy,weekly[1].energy)+'，'+n.short+' '+money(rare[2].energy,weekly[2].energy)+'。'+(i.cityDemand<=26?'i6 按这份里程每两周充一次仍大致够用。':'i6 仍要按需补电，全年市区约需 '+i.cityDemand+' 次。')+'若每次还要专程绕路，试驾时顺路去常用充电站看看晚高峰排队情况。');
+ mount('price','<b>跨年再买</b>　按 12 月权益，i6 比 '+n.short+' 五年'+money(promo[0].net,promo[2].net)+'。取消限时权益后，i6 相比它'+money(base[0].net,base[2].net)+'。'+(Math.abs(base[0].net-base[2].net)<3000?'差距很小，保费或卖车价就能改变结果，优先看座椅和长途补能。':'把两份书面报价填入上方，再决定是否提前锁单。'));
+ const alt={...o,version:pro?'n':'p',lounge:true};setCar(alt,'n',fiveCars[alt.version]);
+ const twin=fiveModel(alt).cars[2];
+ mount('seat','<b>两人都要腿托</b>　按当前下单条件，双零重力版 i6 落地 '+wan(chairs[0].upfront)+' 万，L6 '+wan(chairs[1].upfront)+' 万，'+n.short+' '+wan(chairs[2].upfront)+' 万（'+cap(chairs[2])+'）。另一版 '+twin.short+' 加座椅包约 '+wan(twin.upfront)+' 万，五年净成本约 '+wan(twin.net)+' 万，市区每年约充 '+twin.visits+' 次。另一版采用该车默认报价和能耗。');
+ mount('used','残值对结果影响很大。每辆车五年后多卖指导价的 5%，净成本就会少约 '+fmt(Math.min(...cars.map(c=>c.guide))*.05)+'–'+fmt(Math.max(...cars.map(c=>c.guide))*.05)+' 元。默认残值 35% 只是比较假设，和补贴一样无法提前保证。');
+ mount('station','只算市区、都想尽量用电，i6 约需 '+i.cityDemand+' 次/年，L6 约 '+r.cityDemand+' 次，'+n.short+' 约 '+n.cityDemand+' 次。'+(m.cityKm?'按平均里程，i6 约 '+(365*i.cityRange/m.cityKm).toFixed(1)+' 天补一次，L6 约 '+(365*r.cityRange/m.cityKm).toFixed(1)+' 天，N70 约 '+(365*n.cityRange/m.cityKm).toFixed(1)+' 天。':''));
+ mount('charge',table('用车估算',cars,[
+ ['市区每次可跑¹',c=>fmt(c.cityRange)+' km'],['市区补电/年',c=>c.visits+' 次',true],['市区用油里程/年',c=>fmt(c.cityGas)+' km'],
+ ['高速纯电段²',c=>fmt(c.tripRange)+' km'],['去程还差',c=>fmt(c.roadExtra)+' km'],
+ ['纯电占比',c=>m.year?pct(c.evRatio):'—'],['年购电量',c=>fmt(c.cityKWh+c.roadKWh)+' 度'],['年用油量',c=>fmt(c.litres)+' 升'],['五年油电合计',c=>fmt(c.energy)+' 元',true]
+ ]));
+ mount('long','<b>单程 '+fmt(o.leg)+' 公里</b>　¹ 市区按 80% 用到 20%。² 高速从 '+o.soc+'% 出发，保留 15%。'+(i.roadExtra>0?'i6 去程约需途中再买 '+(i.roadExtra*i.road/100/(1-o.loss/100)).toFixed(1)+' 度电，建议把充电安排在带娃休息时。':'按设定 i6 去程够用，仍建议留一处备选充电站。')+'L6 和 N70 去程分别约用 '+(r.roadExtra*r.oil/100*(1+o.fuelExtra/100)).toFixed(1)+' 和 '+(n.roadExtra*n.oil/100*(1+o.fuelExtra/100)).toFixed(1)+' 升油接力。'+(o.dest==='yes'?'返程前在目的地充回同一电量。':'回程前不补电，往返共用一份出发电量，剩余由高速充电或用油补足。')+'按当前电耗，i6 满电出发留 15% 约能跑 '+fmt(i.s*o.capacity*.85/i.road)+' 公里。');
+ const detail=[
+ ['日常少跑充电站','96 度 · 欣旺达或中创新航磷酸铁锂。车宽 1,935 毫米，三辆中最窄。双零重力和 18 点按摩标配。后排有侧窗遮阳帘，试试装好反向儿童座椅后，副驾腿托还能伸多远。'],
+ ['把长途交给油箱','51 度 · 欣旺达磷酸铁锂，95 号油。车宽 1,960 毫米。二排两侧可通风和加热，靠背电调。18 点按摩和腿托看双零重力套装，跨年后确认是否赠送。低电量再试一次后排噪声。'],
+ ['看重后排和上下车',(pro?'52 度 · 欣旺达磷酸铁锂，前驱，92 号油。':'76 度 · 中创新航三元锂，四驱，92 号油。')+'车宽 1,998 毫米，先在地库试开后门、抱娃。二排可前后移动，主副驾 16 点按摩，双零重力另选。Max 的大电池和空气悬架值得与 Pro 同路试乘。']
+ ];
+ mount('comfort',cars.map((c,j)=>'<div><h4>'+c.short+' · '+detail[j][0]+'</h4><p>'+detail[j][1]+'</p><div><a href="#front-'+c.key+'">座椅实拍</a>　<a href="#cell-'+c.key+'">电池与安全</a>　<a href="#voice-'+c.key+'">车主口碑</a></div></div>').join(''));
+}
+populate();render();
+})();
